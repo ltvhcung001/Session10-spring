@@ -1,6 +1,6 @@
 package org.example.session10.service;
 
-import org.example.session10.dto.PrescriptionDto;
+import org.example.session10.dto.request.PrescriptionDto;
 import org.example.session10.dto.request.PrescriptionRequestDto;
 import org.example.session10.entities.Patient;
 import org.example.session10.entities.Prescription;

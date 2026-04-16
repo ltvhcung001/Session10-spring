@@ -1,12 +1,13 @@
 package org.example.session10.controller;
 
-import dto.AppointmentDto;
+import org.example.session10.dto.request.AppointmentDto;
+import org.example.session10.dto.response.ApiResponse;
+import org.example.session10.dto.response.DoctorDto;
+import org.example.session10.dto.response.Meta;
 import org.example.session10.service.DoctorService;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,8 +22,25 @@ public class DoctorController {
     }
 
     @GetMapping("/{doctorId}/appointments")
-    public ResponseEntity<List<AppointmentDto>> getAppointmentsForDoctor(@PathVariable Long doctorId) {
+    public ResponseEntity<ApiResponse<List<AppointmentDto>>> getAppointmentsForDoctor(@PathVariable Long doctorId) {
         List<AppointmentDto> dtos = doctorService.getAppointmentsForDoctor(doctorId);
-        return ResponseEntity.ok(dtos);
+        ApiResponse<List<AppointmentDto>> response = ApiResponse.success(dtos);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<DoctorDto>>> getDoctors(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<DoctorDto> doctorPage = doctorService.getDoctors(page, size);
+        List<DoctorDto> doctors = doctorPage.getContent();
+        Meta meta = new Meta(
+                doctorPage.getTotalElements(),
+                doctorPage.getNumber(),
+                doctorPage.getTotalPages(),
+                doctorPage.getSize()
+        );
+        ApiResponse<List<DoctorDto>> response = ApiResponse.success(doctors, meta);
+        return ResponseEntity.ok(response);
     }
 }

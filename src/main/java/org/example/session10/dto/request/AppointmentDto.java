@@ -1,4 +1,4 @@
-package org.example.session10.dto;
+package org.example.session10.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
