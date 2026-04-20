@@ -1,6 +1,7 @@
 package org.example.session10.controller;
 
 import org.example.session10.dto.request.AppointmentDto;
+import org.example.session10.dto.request.DoctorUpdateRequestDto;
 import org.example.session10.dto.response.ApiResponse;
 import org.example.session10.dto.response.DoctorDto;
 import org.example.session10.dto.response.Meta;
@@ -38,9 +39,17 @@ public class DoctorController {
                 doctorPage.getTotalElements(),
                 doctorPage.getNumber(),
                 doctorPage.getTotalPages(),
-                doctorPage.getSize()
-        );
+                doctorPage.getSize());
         ApiResponse<List<DoctorDto>> response = ApiResponse.success(doctors, meta);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{doctorId}")
+    public ResponseEntity<ApiResponse<DoctorDto>> updateDoctor(
+            @PathVariable Long doctorId,
+            @RequestBody DoctorUpdateRequestDto request) {
+        DoctorDto dto = doctorService.updateDoctor(doctorId, request);
+        ApiResponse<DoctorDto> response = ApiResponse.success(dto);
         return ResponseEntity.ok(response);
     }
 }

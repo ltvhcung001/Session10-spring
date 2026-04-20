@@ -1,9 +1,11 @@
 package org.example.session10.service;
 
 import org.example.session10.dto.request.AppointmentDto;
+import org.example.session10.dto.request.DoctorUpdateRequestDto;
 import org.example.session10.dto.response.DoctorDto;
 import org.example.session10.entities.Appointment;
 import org.example.session10.entities.Doctor;
+import org.example.session10.exception.ResourceNotFoundException;
 import org.example.session10.repository.AppointmentRepository;
 import org.example.session10.repository.DoctorRepository;
 import org.springframework.data.domain.Page;
@@ -36,6 +38,31 @@ public class DoctorService {
         return doctorPage.map(this::convertToDoctorDto);
     }
 
+    public DoctorDto updateDoctor(Long doctorId, DoctorUpdateRequestDto request) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bác sĩ với ID: " + doctorId));
+
+        String fullName = buildFullName(request.getFirstName(), request.getLastName());
+        if (!fullName.isBlank()) {
+            doctor.setFullName(fullName);
+        }
+        if (request.getEmail() != null) {
+            doctor.setEmail(request.getEmail());
+        }
+        if (request.getDob() != null) {
+            doctor.setDob(request.getDob());
+        }
+        if (request.getPhone() != null) {
+            doctor.setPhone(request.getPhone());
+        }
+        if (request.getYearsOfExperience() != null) {
+            doctor.setYearsOfExperience(request.getYearsOfExperience());
+        }
+
+        Doctor updatedDoctor = doctorRepository.save(doctor);
+        return convertToDoctorDto(updatedDoctor);
+    }
+
     private AppointmentDto convertToDto(Appointment appointment) {
         AppointmentDto dto = new AppointmentDto();
         dto.setId(appointment.getId());
@@ -58,5 +85,11 @@ public class DoctorService {
         dto.setPhone(doctor.getPhone());
         dto.setYearsOfExperience(doctor.getYearsOfExperience());
         return dto;
+    }
+
+    private String buildFullName(String firstName, String lastName) {
+        String safeFirstName = firstName == null ? "" : firstName.trim();
+        String safeLastName = lastName == null ? "" : lastName.trim();
+        return (safeFirstName + " " + safeLastName).trim();
     }
 }
