@@ -4,6 +4,7 @@ import org.example.session10.dto.request.PrescriptionDto;
 import org.example.session10.dto.request.PrescriptionRequestDto;
 import org.example.session10.entities.Patient;
 import org.example.session10.entities.Prescription;
+import org.example.session10.exception.ResourceNotFoundException;
 import org.example.session10.repository.PatientRepository;
 import org.example.session10.repository.PrescriptionRepository;
 import org.springframework.stereotype.Service;
@@ -21,22 +22,22 @@ public class PatientService {
         this.patientRepository = patientRepository;
     }
 
-    public Optional<PrescriptionDto> getPrescriptionForPatient(Long patientId, Long prescriptionId) {
-        Optional<Prescription> prescription = prescriptionRepository.findByIdAndPatientId(prescriptionId, patientId);
-        return prescription.map(this::convertToDto);
+    public PrescriptionDto getPrescriptionForPatient(Long patientId, Long prescriptionId) {
+        Prescription prescription = prescriptionRepository.findByIdAndPatientId(prescriptionId, patientId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy đơn thuốc với ID: " + prescriptionId + " của bệnh nhân: " + patientId));
+        return convertToDto(prescription);
     }
 
-    public Optional<PrescriptionDto> addPrescriptionForPatient(Long patientId, PrescriptionRequestDto request) {
-        Optional<Patient> patientOpt = patientRepository.findById(patientId);
-        if (patientOpt.isEmpty()) {
-            return Optional.empty();
-        }
+    public PrescriptionDto addPrescriptionForPatient(Long patientId, PrescriptionRequestDto request) {
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bệnh nhân với ID: " + patientId));
         Prescription prescription = new Prescription();
         prescription.setMedication(request.getMedication());
         prescription.setDosage(request.getDosage());
-        prescription.setPatient(patientOpt.get());
+        prescription.setPatient(patient);
         Prescription saved = prescriptionRepository.save(prescription);
-        return Optional.of(convertToDto(saved));
+        return convertToDto(saved);
     }
 
     private PrescriptionDto convertToDto(Prescription prescription) {
